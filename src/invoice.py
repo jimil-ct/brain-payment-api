@@ -7,6 +7,12 @@ from decimal import Decimal
 
 def generate_invoice(db, user_id: int, items: list[dict], tax_rate: Decimal = Decimal("0.18")) -> dict:
     # Validate items list
+    # Authorization check: verify user exists and is authorized
+    cursor = db.cursor()
+    cursor.execute("SELECT id FROM users WHERE id = %s AND active = true", (user_id,))
+    if not cursor.fetchone():
+        raise PermissionError(f"User {user_id} not authorized for invoice generation")
+ 
     if not items or not isinstance(items, list):
         raise ValueError("Items must be a non-empty list")
     if len(items) > 1000:  # Reasonable upper bound
