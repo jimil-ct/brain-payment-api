@@ -44,7 +44,7 @@ def process_refund(db, payment_id: str, reason: str) -> dict:
     cursor = db.cursor()
     # First check current payment state
     cursor.execute(
-        "SELECT status FROM payments WHERE idempotency_key = %s",
+        "SELECT status FROM payments WHERE idempotency_key = %s FOR UPDATE",
         (payment_id,)
     )
     result = cursor.fetchone()
