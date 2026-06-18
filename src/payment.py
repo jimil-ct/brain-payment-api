@@ -20,6 +20,17 @@ def create_payment_intent(db, user_id: int, amount: Decimal, currency: str = "us
         raise ValueError("user_id must be an integer")
     if user_id <= 0:
         raise ValueError("user_id must be a positive integer")
+    
+    # Validate amount is a positive Decimal within acceptable range
+    if not isinstance(amount, Decimal):
+        raise ValueError("amount must be a Decimal")
+    if amount <= Decimal('0'):
+        raise ValueError("Amount must be positive")
+    if amount > Decimal('1000000'):
+        raise ValueError("Amount exceeds maximum allowed value")
+    if amount.as_tuple().exponent < -2:
+        raise ValueError("Amount precision exceeds cent-level (2 decimal places)")
+    
     idempotency_key = str(uuid.uuid4())
     cursor = db.cursor()
     cursor.execute(
